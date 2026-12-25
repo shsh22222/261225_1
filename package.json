@@ -1,0 +1,12 @@
+{
+  "name": "atama-punk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "あたまパンク！ 10人の天才を頭に詰めこむ、合体パズル",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test tests/core.test.js",
+    "balance": "node tests/balance.js"
+  }
+}

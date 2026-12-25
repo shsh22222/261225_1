@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>あたまパンク！</title>
+<meta name="claude:search" content="A one-finger physics merge puzzle game for phones, in Japanese. Players drop ten cartoon geniuses such as Mozart, Hokusai and Leonardo da Vinci into a big yellow head; two of the same kind merge into the next one, and an overfull head bursts. Has partner skills, combos, four modes, missions, a genius picture book and head costumes. Similar to watermelon-style drop and merge games.">
+<meta name="theme-color" content="#35b6f4">
+<meta name="description" content="10人の天才を頭に詰めこむ、指1本の合体パズル">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="cv" tabindex="0" aria-label="ゲーム画面。左右キーで動かし、スペースキーで落とす"></canvas>
+
+<header id="hud" hidden>
+  <div class="pts"><b id="score">0</b><small id="best"></small></div>
+  <div id="limit" hidden><b id="limitN"></b><small id="limitL"></small></div>
+  <div class="next"><small>つぎ</small><canvas id="nextCv" data-w="46"></canvas></div>
+  <button id="bPause" class="round" aria-label="一時停止"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+</header>
+<button id="bSkill" hidden aria-label="相棒のスキル"><i></i><canvas id="skillCv" data-w="58"></canvas><span id="skillT"></span></button>
+<p id="hint" hidden></p>
+<div id="cutin" hidden><div class="band"><canvas id="cutCv" data-w="150"></canvas><p><small id="cutWho"></small><b id="cutName"></b></p></div></div>
+<div id="toasts" aria-live="polite"></div>
+
+<main id="title">
+  <h1 aria-label="あたまパンク！"></h1>
+  <p class="lead">10人の天才を、頭に詰めこめ</p>
+  <div class="menu">
+    <div class="go">
+      <button id="bPartner" aria-label="相棒をえらぶ"><canvas id="partnerCv" data-w="58"></canvas><small>相棒</small></button>
+      <button id="bPlay" class="big">あそぶ</button>
+    </div>
+    <button id="bResume" class="sub" hidden>つづきから</button>
+    <div class="modes" id="modes"></div>
+    <nav>
+      <button data-open="book"><svg viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg>図鑑</button>
+      <button data-open="faces"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 9.5v1M15.5 9.5v1M8 14.5c2 2.5 6 2.5 8 0"/></svg>きせかえ</button>
+      <button data-open="missions"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></svg>目標</button>
+      <button data-open="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>設定</button>
+    </nav>
+  </div>
+</main>
+
+<section class="sheet" id="book" hidden role="dialog" aria-label="天才図鑑"><header><h2>天才図鑑</h2><button class="round" data-close aria-label="とじる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="body"><div id="bookD"></div><div class="grid" id="bookG"></div></div></section>
+<section class="sheet" id="faces" hidden role="dialog" aria-label="きせかえ"><header><h2>きせかえ</h2><button class="round" data-close aria-label="とじる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="body"><p class="note" id="faceN"></p><div class="grid two" id="faceG"></div></div></section>
+<section class="sheet" id="missions" hidden role="dialog" aria-label="目標"><header><h2>目標</h2><button class="round" data-close aria-label="とじる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="body"><p class="note" id="misN"></p><ul id="misL"></ul></div></section>
+<section class="sheet" id="settings" hidden role="dialog" aria-label="設定"><header><h2>設定</h2><button class="round" data-close aria-label="とじる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="body"><div id="setL"></div>
+  <h3>あそびかた</h3>
+  <ol class="how"><li>指を左右に動かして、はなすと天才が落ちる。</li><li>おなじ天才がくっつくと、次の天才に進化する。</li><li>合体するたびに相棒のゲージがたまる。光ったらタップでスキル。</li><li>テスラ以上は、誕生した瞬間に自分のスキルを使う。</li><li>赤い線からはみ出したままだと、頭がパンク。</li></ol>
+  <div class="order" id="order"></div></div></section>
+
+<section class="card" id="pause" hidden role="dialog" aria-label="一時停止"><div><h2>ひとやすみ</h2><div class="order" id="order2"></div>
+  <button id="bBack" class="big">つづける</button><button id="bAgain0" class="sub">はじめから</button><button id="bQuit" class="sub">タイトルへ</button></div></section>
+<section class="card" id="result" hidden role="dialog" aria-label="結果"><div>
+  <p id="rMode"></p><p class="iq"><small>今回のIQ</small><b id="rIq">0</b></p><h2 id="rRank"></h2>
+  <div class="row"><canvas id="rCv" data-w="84"></canvas><dl><dt>得点</dt><dd id="rScore"></dd><dt>最高</dt><dd id="rBest"></dd><dt>最大コンボ</dt><dd id="rCombo"></dd></dl></div>
+  <p id="rMsg"></p><ul id="rMis"></ul>
+  <button id="bAgain" class="big">もういっかい</button>
+  <div class="pair"><button id="bShare" class="sub">自慢する</button><button id="bHome" class="sub">タイトルへ</button></div>
+</div></section>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
